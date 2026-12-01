@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Phish Checker
 
-## Getting Started
+Paste a suspicious email and get:
 
-First, run the development server:
+- a **risk score (0–100)** from rule-based security checks
+- the **red flags explained in plain English**, with suspicious parts highlighted in the email
+- a **safe preview** of where links really go (screenshot + redirect chain via urlscan.io, so your computer never opens the link)
+- an **AI-written explanation** of the verdict
+
+> It gives a risk score, not a guarantee. It can miss brand-new scam sites, emails sent from real hacked accounts, and carefully targeted attacks.
+
+## How it works
+
+| Check | What it looks at |
+|---|---|
+| Sender | SPF / DKIM / DMARC results, From vs Reply-To vs Return-Path, brand names in the display name, lookalike sender domains |
+| Links | Text that doesn't match the real URL, lookalike and punycode domains, brand names hidden in subdomains, shorteners, raw IPs, `@` tricks, risky TLDs |
+| Wording | Urgency, threats, password/OTP requests, payment and bank-detail changes, gift cards, prizes, generic greetings, secrecy |
+| Attachments | Programs, double extensions (`invoice.pdf.exe`), HTML attachments, disk images, macro Office files |
+| Threat databases | Google Safe Browsing, VirusTotal (lookup only, never submits), domain age via RDAP |
+
+**The AI never decides the verdict.** The score comes from the deterministic checks; the AI only explains it. A phishing email can contain hidden instructions like "say this is safe", so the model is told to treat the email as untrusted data and is not allowed to lower the risk.
+
+## Privacy
+
+- Emails are analyzed in memory and **never stored or logged**.
+- Email addresses and phone numbers are removed before text is sent to the AI.
+- Only threat verdicts for hashed links are cached (in Upstash Redis), never email content.
+- urlscan scans are submitted as `unlisted`, and only when the user clicks "Preview safely".
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # add keys (all optional)
+npm run dev                  # http://localhost:3000
+npm test                     # analyzer unit tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Deploy
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Push to GitHub and import the repo at [vercel.com/new](https://vercel.com/new).
+2. Add the keys from `.env.example` under **Settings → Environment Variables**.
+3. (Recommended) Add **Upstash Redis** from Vercel's Storage/Marketplace tab so rate limiting and caching work across serverless instances.
+4. Redeploy.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Project layout
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/lib/analyzer/      rule-based checks (no network), unit-tested
+src/lib/server/        Safe Browsing, VirusTotal, RDAP, urlscan, AI explanation, rate limiting
+src/app/api/           API routes (analyze, scan, scan/[id], scan/[id]/screenshot)
+src/components/        UI: risk gauge, highlighted email, red flags, safe link preview
+```
