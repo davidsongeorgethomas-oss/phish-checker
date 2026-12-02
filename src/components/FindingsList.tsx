@@ -36,7 +36,8 @@ export function FindingsList({ findings }: { findings: Finding[] }) {
           return (
             <li
               key={`${f.id}-${i}`}
-              className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 pl-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] before:absolute before:inset-y-0 before:left-0 before:w-1 ${s.edge}`}
+              style={{ animationDelay: `${Math.min(i, 10) * 60}ms` }}
+              className={`animate-rise-in relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 pl-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[transform,box-shadow] duration-200 before:absolute before:inset-y-0 before:left-0 before:w-1 motion-safe:hover:-translate-y-0.5 hover:shadow-md ${s.edge}`}
             >
               <div className="flex items-start gap-3">
                 <h4 className="flex-1 font-semibold leading-snug text-slate-900">{f.title}</h4>

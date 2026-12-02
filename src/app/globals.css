@@ -40,8 +40,71 @@ body {
   animation: rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Scan animation: tiles orbit a shield while the email is checked. */
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-orbit {
+  animation: orbit 9s linear infinite;
+}
+.animate-orbit-reverse {
+  animation: orbit 9s linear infinite reverse;
+}
+
+@keyframes soft-pulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+.animate-soft-pulse {
+  animation: soft-pulse 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.animate-pop-in {
+  animation: pop-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Slow drifting glow behind the hero. */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(4%, 18px) scale(1.06);
+  }
+}
+.animate-drift {
+  animation: drift 14s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise-in {
+  .animate-rise-in,
+  .animate-orbit,
+  .animate-orbit-reverse,
+  .animate-soft-pulse,
+  .animate-pop-in,
+  .animate-drift {
     animation: none;
   }
   html {

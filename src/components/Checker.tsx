@@ -9,6 +9,7 @@ import { FindingsList } from "./FindingsList";
 import { Icon } from "./Icon";
 import { LinkPreview } from "./LinkPreview";
 import { RiskGauge } from "./RiskGauge";
+import { SCAN_STEPS, ScanAnimation } from "./ScanAnimation";
 
 const MAX_CHARS = 1_000_000;
 
@@ -21,12 +22,6 @@ const SERVICE_LABEL: Record<string, string> = {
   refused: "Unavailable",
 };
 
-const PROGRESS_STEPS = [
-  "Reading the sender details",
-  "Checking every link",
-  "Looking links up in threat databases",
-  "Writing a plain-English explanation",
-];
 
 const VERDICT: Record<RiskLevel, { label: string; fallbackTitle: string; band: string; icon: "alert" | "info" | "shield" }> = {
   high: { label: "High risk", fallbackTitle: "This email shows strong signs of phishing.", band: "bg-red-600 text-white", icon: "alert" },
@@ -47,7 +42,7 @@ export function Checker() {
   // Advance the progress message while waiting, so people can see work is happening.
   useEffect(() => {
     if (!loading) return;
-    const t = setInterval(() => setStep((s) => Math.min(s + 1, PROGRESS_STEPS.length - 1)), 1400);
+    const t = setInterval(() => setStep((s) => Math.min(s + 1, SCAN_STEPS.length - 1)), 1400);
     return () => clearInterval(t);
   }, [loading]);
 
@@ -205,25 +200,8 @@ export function Checker() {
 
       {/* ---------- Progress ---------- */}
       {loading && (
-        <section aria-live="polite" className="animate-rise-in rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-          <p className="font-semibold text-slate-900">Checking your email…</p>
-          <ol className="mt-4 space-y-2.5">
-            {PROGRESS_STEPS.map((label, i) => (
-              <li key={label} className={`flex items-center gap-3 text-sm transition-colors ${i <= step ? "text-slate-800" : "text-slate-400"}`}>
-                {i < step ? (
-                  <span className="grid h-5 w-5 place-items-center rounded-full bg-emerald-100 text-emerald-700">
-                    <Icon name="check" className="h-3.5 w-3.5" />
-                  </span>
-                ) : i === step ? (
-                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent motion-reduce:animate-none" aria-hidden />
-                ) : (
-                  <span className="h-5 w-5 rounded-full border-2 border-slate-200" aria-hidden />
-                )}
-                {label}
-              </li>
-            ))}
-          </ol>
-          <p className="mt-4 text-xs text-slate-500">This usually takes 5 to 10 seconds.</p>
+        <section aria-live="polite" className="animate-rise-in rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.18)] sm:p-8">
+          <ScanAnimation step={step} />
         </section>
       )}
 
@@ -272,7 +250,7 @@ export function Checker() {
             </div>
           </section>
 
-          <div className="grid gap-10 lg:grid-cols-2 lg:gap-8">
+          <div className="animate-rise-in grid gap-10 lg:grid-cols-2 lg:gap-8" style={{ animationDelay: "150ms" }}>
             <section aria-labelledby="flags-heading">
               <h3 id="flags-heading" className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-900">
                 <Icon name="flag" className="h-5 w-5 text-slate-400" />
@@ -302,7 +280,7 @@ export function Checker() {
             </section>
           </div>
 
-          <section aria-labelledby="links-heading">
+          <section aria-labelledby="links-heading" className="animate-rise-in" style={{ animationDelay: "300ms" }}>
             <h3 id="links-heading" className="flex items-center gap-2 text-lg font-semibold text-slate-900">
               <Icon name="link" className="h-5 w-5 text-slate-400" />
               Where the links really go
@@ -311,7 +289,7 @@ export function Checker() {
             <LinkPreview links={result.email.links} findings={result.findings} isSample={Boolean(sampleId)} />
           </section>
 
-          <section aria-labelledby="checks-heading" className="rounded-2xl border border-slate-200 bg-white p-5">
+          <section aria-labelledby="checks-heading" className="animate-rise-in rounded-2xl border border-slate-200 bg-white p-5" style={{ animationDelay: "400ms" }}>
             <h3 id="checks-heading" className="text-sm font-semibold text-slate-900">What we checked</h3>
             <ul className="mt-3 flex flex-wrap gap-2 text-xs">
               {["Sender", "Links", "Wording", "Attachments"].map((name) => (
@@ -321,6 +299,9 @@ export function Checker() {
                 <CheckPill key={s.name} name={s.name} ok={s.status === "ok"} label={SERVICE_LABEL[s.status] ?? s.status} title={s.detail} />
               ))}
             </ul>
+            <p className="mt-3 text-xs text-slate-400">
+              Phish Checker is independent and not affiliated with or endorsed by Google, VirusTotal, urlscan.io or Anthropic.
+            </p>
           </section>
 
           <div className="flex justify-center">
