@@ -17,8 +17,10 @@ const DESCRIPTION = "Paste a suspicious email and get a risk score, plain-Englis
 export const metadata: Metadata = {
   // Absolute base for the social preview image URL (override with NEXT_PUBLIC_SITE_URL if the domain changes).
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://phishchecker.org"),
-  title: "Phish Checker: is this email a scam?",
+  title: "Phish Checker: free phishing email checker | Is this email a scam?",
   description: DESCRIPTION,
+  // Tell search engines phishchecker.org is the real address (not the .vercel.app copy).
+  alternates: { canonical: "/" },
   openGraph: {
     title: "Phish Checker: is this email a scam?",
     description: DESCRIPTION,
