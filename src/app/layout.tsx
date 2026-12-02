@@ -12,9 +12,24 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const DESCRIPTION = "Paste a suspicious email and get a risk score, plain-English red flags, and a safe preview of where its links go.";
+
 export const metadata: Metadata = {
+  // Absolute base for the social preview image URL (override with NEXT_PUBLIC_SITE_URL if a custom domain is added).
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://phish-checker.vercel.app"),
   title: "Phish Checker: is this email a scam?",
-  description: "Paste a suspicious email and get a risk score, plain-English red flags, and a safe preview of where its links go.",
+  description: DESCRIPTION,
+  openGraph: {
+    title: "Phish Checker: is this email a scam?",
+    description: DESCRIPTION,
+    siteName: "Phish Checker",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Phish Checker: is this email a scam?",
+    description: DESCRIPTION,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

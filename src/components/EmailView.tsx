@@ -84,7 +84,7 @@ export function EmailView({
         {defangText(text.slice(r.start, r.end))}
         <span
           role="tooltip"
-          className="pointer-events-none invisible absolute bottom-full left-0 z-20 mb-2 w-64 max-w-[80vw] rounded-lg bg-slate-900 p-3 text-left font-sans text-xs leading-snug text-white opacity-0 shadow-xl transition-opacity group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 dark:bg-slate-700"
+          className="pointer-events-none invisible absolute bottom-full left-0 z-20 mb-2 w-56 max-w-[70vw] rounded-lg bg-slate-900 p-3 text-left font-sans text-xs leading-snug text-white opacity-0 shadow-xl transition-opacity group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 dark:bg-slate-700"
         >
           <span className="mb-1 flex items-center gap-1.5 font-semibold">
             <span className={`h-2 w-2 rounded-full ${SEVERITY_STYLE[r.finding.severity].dot}`} />
@@ -125,7 +125,7 @@ export function EmailView({
           )}
         </dl>
       )}
-      <div className="max-h-[28rem] overflow-auto whitespace-pre-wrap break-words px-4 py-4 font-mono text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
+      <div className="max-h-[28rem] overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words px-4 py-4 font-mono text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
         {parts.length ? parts : <span className="text-slate-400">(empty message body)</span>}
       </div>
       {ranges.length > 0 && (
