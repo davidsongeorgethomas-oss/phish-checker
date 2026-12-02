@@ -1,6 +1,8 @@
 # Phish Checker
 
-Paste a suspicious email and get:
+**Live:** https://phishchecker.org · **Full project overview:** [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md)
+
+Paste a suspicious email (or just a single link or email address) and get:
 
 - a **risk score (0–100)** from rule-based security checks
 - the **red flags explained in plain English**, with suspicious parts highlighted in the email
@@ -18,6 +20,7 @@ Paste a suspicious email and get:
 | Wording | Urgency, threats, password/OTP requests, payment and bank-detail changes, gift cards, prizes, generic greetings, secrecy |
 | Attachments | Programs, double extensions (`invoice.pdf.exe`), HTML attachments, disk images, macro Office files |
 | Threat databases | Google Safe Browsing, VirusTotal (lookup only, never submits), domain age via RDAP |
+| Single link / address | A link on its own (with or without `https://`) or an email address's domain gets the link and threat-database checks |
 
 **The AI never decides the verdict.** The score comes from the deterministic checks; the AI only explains it. A phishing email can contain hidden instructions like "say this is safe", so the model is told to treat the email as untrusted data and is not allowed to lower the risk.
 
@@ -34,7 +37,7 @@ Paste a suspicious email and get:
 npm install
 cp .env.example .env.local   # add keys (all optional)
 npm run dev                  # http://localhost:3000
-npm test                     # analyzer unit tests
+npm test                     # analyzer unit tests (26)
 ```
 
 ## Deploy
