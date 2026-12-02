@@ -1,12 +1,13 @@
 import type { Finding, Severity } from "@/lib/analyzer/types";
 import { defangText } from "@/lib/defang";
+import { Icon } from "./Icon";
 
-export const SEVERITY_STYLE: Record<Severity, { dot: string; label: string; chip: string }> = {
-  critical: { dot: "bg-red-600", label: "Critical", chip: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300" },
-  high: { dot: "bg-orange-500", label: "High", chip: "bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-300" },
-  medium: { dot: "bg-amber-400", label: "Medium", chip: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300" },
-  low: { dot: "bg-sky-400", label: "Low", chip: "bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300" },
-  info: { dot: "bg-slate-400", label: "Info", chip: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+export const SEVERITY_STYLE: Record<Severity, { dot: string; label: string; chip: string; edge: string }> = {
+  critical: { dot: "bg-red-600", label: "Critical", chip: "bg-red-50 text-red-700 ring-red-200", edge: "before:bg-red-600" },
+  high: { dot: "bg-orange-500", label: "High", chip: "bg-orange-50 text-orange-700 ring-orange-200", edge: "before:bg-orange-500" },
+  medium: { dot: "bg-amber-400", label: "Medium", chip: "bg-amber-50 text-amber-800 ring-amber-200", edge: "before:bg-amber-400" },
+  low: { dot: "bg-sky-400", label: "Low", chip: "bg-sky-50 text-sky-700 ring-sky-200", edge: "before:bg-sky-400" },
+  info: { dot: "bg-slate-400", label: "Info", chip: "bg-slate-50 text-slate-600 ring-slate-200", edge: "before:bg-slate-300" },
 };
 
 const CATEGORY_LABEL = {
@@ -24,32 +25,44 @@ export function FindingsList({ findings }: { findings: Finding[] }) {
   return (
     <div className="space-y-3">
       {flags.length === 0 && (
-        <p className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/40 dark:text-green-300">
+        <p className="flex gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-900">
+          <Icon name="check" className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
           No red flags found. That&apos;s a good sign, but no tool catches everything. If you weren&apos;t expecting this email, be careful anyway.
         </p>
       )}
       <ul className="space-y-3">
-        {flags.map((f, i) => (
-          <li key={`${f.id}-${i}`} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${SEVERITY_STYLE[f.severity].dot}`} aria-hidden />
-              <h4 className="font-semibold text-slate-900 dark:text-slate-100">{f.title}</h4>
-              <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${SEVERITY_STYLE[f.severity].chip}`}>{SEVERITY_STYLE[f.severity].label}</span>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400">{CATEGORY_LABEL[f.category]}</span>
-              <span className="ml-auto text-xs tabular-nums text-slate-400">+{f.points}</span>
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">{f.explanation}</p>
-            {f.evidence && (
-              <code className="mt-2 block break-all rounded-lg bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700 dark:bg-slate-950 dark:text-slate-400">
-                {defangText(f.evidence)}
-              </code>
-            )}
-          </li>
-        ))}
+        {flags.map((f, i) => {
+          const s = SEVERITY_STYLE[f.severity];
+          return (
+            <li
+              key={`${f.id}-${i}`}
+              className={`relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 pl-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] before:absolute before:inset-y-0 before:left-0 before:w-1 ${s.edge}`}
+            >
+              <div className="flex items-start gap-3">
+                <h4 className="flex-1 font-semibold leading-snug text-slate-900">{f.title}</h4>
+                <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ${s.chip}`}>{s.label}</span>
+              </div>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{f.explanation}</p>
+              {f.evidence && (
+                <code className="mt-3 block break-all rounded-lg bg-slate-50 px-3 py-2 font-mono text-xs text-slate-700 ring-1 ring-slate-100">
+                  {defangText(f.evidence)}
+                </code>
+              )}
+              <p className="mt-3 flex items-center gap-2 text-xs text-slate-400">
+                <span>{CATEGORY_LABEL[f.category]}</span>
+                <span aria-hidden>·</span>
+                <span className="tabular-nums">+{f.points} points</span>
+              </p>
+            </li>
+          );
+        })}
       </ul>
       {notes.map((f, i) => (
-        <p key={`note-${i}`} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-600 dark:border-slate-800 dark:bg-slate-900/50 dark:text-slate-400">
-          <span className="font-semibold text-slate-800 dark:text-slate-200">ℹ️ {f.title}.</span> {f.explanation}
+        <p key={`note-${i}`} className="flex gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-relaxed text-slate-600">
+          <Icon name="info" className="mt-0.5 h-5 w-5 shrink-0 text-slate-400" />
+          <span>
+            <span className="font-semibold text-slate-800">{f.title}.</span> {f.explanation}
+          </span>
         </p>
       ))}
     </div>

@@ -1,42 +1,107 @@
 import { Checker } from "@/components/Checker";
+import { Icon, type IconName } from "@/components/Icon";
+
+const TRUST: { icon: IconName; text: string }[] = [
+  { icon: "check", text: "Free, no sign-up" },
+  { icon: "lock", text: "Emails are never stored" },
+  { icon: "eye", text: "Links previewed safely, never opened on your device" },
+];
+
+const STEPS = [
+  { title: "Paste the email", text: "Copy the suspicious email, or its original source for the most accurate result." },
+  { title: "We run the checks", text: "Sender, links, wording and attachments are checked, and links are looked up in threat databases." },
+  { title: "You get a clear answer", text: "A risk score, every red flag in plain English, and what to do next." },
+];
+
+const CHECKS: { icon: IconName; title: string; text: string }[] = [
+  { icon: "mail", title: "Sender", text: "Is the sender who they claim to be? We check SPF, DKIM and DMARC and compare the From, Reply-To and bounce addresses." },
+  { icon: "link", title: "Links", text: "Lookalike domains, links that hide their real destination, shorteners, raw IP addresses and risky web addresses." },
+  { icon: "chat", title: "Wording", text: "Pressure and fear tactics: urgency, threats, password or payment requests, gift cards and generic greetings." },
+  { icon: "search", title: "Threat databases", text: "Every link is looked up in Google Safe Browsing and VirusTotal. AI then explains the result in plain English." },
+];
 
 export default function Home() {
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 sm:py-14">
-      <header className="mb-10 text-center">
-        <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
-          🛡️ Free · No sign-up · Nothing stored
-        </p>
-        <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl dark:text-white">
-          Is this email a <span className="text-indigo-600 dark:text-indigo-400">phishing</span> scam?
-        </h1>
-        <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600 dark:text-slate-400">
-          Paste a suspicious email and get a risk score, the red flags explained in plain English, and a safe preview of where its links really go.
-        </p>
+    <>
+      <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
+        <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6" aria-label="Main">
+          <a href="#top" className="flex items-center gap-2 rounded-md font-semibold tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">
+            <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-700 text-white shadow-sm">
+              <Icon name="shield" className="h-5 w-5" />
+            </span>
+            Phish Checker
+          </a>
+          <a href="#how-it-works" className="rounded-md px-2 py-1 text-sm font-medium text-slate-600 transition hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-blue-600">
+            How it works
+          </a>
+        </nav>
       </header>
 
-      <Checker />
+      <main id="top" className="mx-auto w-full max-w-5xl flex-1 px-4 pb-16 sm:px-6">
+        <section className="pb-8 pt-12 text-center sm:pb-10 sm:pt-16">
+          <h1 className="text-balance text-4xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+            Is this email a scam?
+          </h1>
+          <p className="mx-auto mt-4 max-w-xl text-pretty text-lg leading-relaxed text-slate-600">
+            Paste a suspicious email and get a clear answer in seconds, with every warning sign explained in plain English.
+          </p>
+          <ul className="mx-auto mt-6 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-slate-600">
+            {TRUST.map((t) => (
+              <li key={t.text} className="flex items-center gap-1.5">
+                <Icon name={t.icon} className="h-4 w-4 text-blue-700" />
+                {t.text}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section className="mt-16 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          ["📨 Sender", "Checks SPF, DKIM and DMARC, and whether the From, Reply-To and bounce addresses match."],
-          ["🔗 Links", "Finds lookalike domains, hidden destinations, shorteners, raw IPs and brand-new websites."],
-          ["💬 Wording", "Spots urgency, threats, password and payment requests, and generic greetings."],
-          ["🗄️ Threat databases", "Looks links up in Google Safe Browsing and VirusTotal, then AI explains the verdict."],
-        ].map(([title, text]) => (
-          <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="font-semibold text-slate-900 dark:text-white">{title}</h2>
-            <p className="mt-1 text-slate-600 dark:text-slate-400">{text}</p>
+        <Checker />
+
+        <section id="how-it-works" className="scroll-mt-20 pt-24">
+          <h2 className="text-center text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">How it works</h2>
+          <ol className="mt-10 grid gap-6 sm:grid-cols-3">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="text-center sm:text-left">
+                <span className="mx-auto grid h-9 w-9 place-items-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700 ring-1 ring-blue-100 sm:mx-0">
+                  {i + 1}
+                </span>
+                <h3 className="mt-3 font-semibold text-slate-900">{s.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+
+          <h3 className="mt-16 text-sm font-semibold uppercase tracking-wider text-slate-500">What we check</h3>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {CHECKS.map((c) => (
+              <div key={c.title} className="flex gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-slate-50 text-blue-700 ring-1 ring-slate-200">
+                  <Icon name={c.icon} />
+                </span>
+                <div>
+                  <h4 className="font-semibold text-slate-900">{c.title}</h4>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{c.text}</p>
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
-      </section>
 
-      <footer className="mt-12 space-y-2 text-center text-xs text-slate-500">
-        <p>
-          This tool gives a <strong>risk score, not a guarantee</strong>. It can miss brand-new scam sites, emails sent from real hacked accounts, and carefully targeted attacks. When in doubt, contact the company directly using a phone number or website you already trust.
-        </p>
-        <p>Your email is analyzed in memory and never stored or logged.</p>
+          <div className="mt-10 flex gap-4 rounded-2xl border border-blue-100 bg-blue-50/60 p-5 text-sm leading-relaxed text-slate-700">
+            <Icon name="lock" className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
+            <p>
+              <strong className="font-semibold text-slate-900">Your privacy.</strong> Emails are analysed in memory and never stored or logged. Email addresses and phone numbers are removed before any text is sent to the AI, and the AI only explains the result. The score always comes from the security checks.
+            </p>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto max-w-5xl px-4 py-8 text-center text-sm leading-relaxed text-slate-500 sm:px-6">
+          <p className="mx-auto max-w-2xl">
+            Phish Checker gives a <strong className="font-semibold text-slate-700">risk score, not a guarantee</strong>. It can miss brand-new scam sites, emails sent from real hacked accounts, and carefully targeted attacks. When in doubt, contact the company directly using a phone number or website you already trust.
+          </p>
+        </div>
       </footer>
-    </main>
+    </>
   );
 }

@@ -79,7 +79,7 @@ export function EmailView({
       <mark
         key={i}
         tabIndex={0}
-        className={`group relative cursor-help rounded px-0.5 text-inherit underline decoration-2 underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${MARK_STYLE[r.finding.severity]}`}
+        className={`group relative cursor-help rounded px-0.5 text-inherit underline decoration-2 underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${MARK_STYLE[r.finding.severity]}`}
       >
         {defangText(text.slice(r.start, r.end))}
         <span
@@ -99,9 +99,9 @@ export function EmailView({
   if (pos < text.length) parts.push(defangText(text.slice(pos)));
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       {(subject || from) && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm dark:border-slate-800 dark:bg-slate-950/50">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm">
           {from && (
             <>
               <dt className="text-slate-500">From</dt>
@@ -129,7 +129,7 @@ export function EmailView({
         {parts.length ? parts : <span className="text-slate-400">(empty message body)</span>}
       </div>
       {ranges.length > 0 && (
-        <p className="border-t border-slate-200 px-4 py-2 text-xs text-slate-500 dark:border-slate-800">
+        <p className="border-t border-slate-200 bg-slate-50/60 px-4 py-2.5 text-xs leading-relaxed text-slate-500">
           Hover or tap the highlighted parts to see why they&apos;re suspicious. Links are shown &quot;defanged&quot; (hxxp, [.]) so they can&apos;t be clicked.
         </p>
       )}
