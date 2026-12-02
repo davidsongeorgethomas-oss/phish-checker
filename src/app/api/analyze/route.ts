@@ -1,4 +1,4 @@
-import { buildResult, parseEmail, runRuleChecks } from "@/lib/analyzer";
+import { buildResult, classifyInput, parseInput, runRuleChecks } from "@/lib/analyzer";
 import { domainOfEmail } from "@/lib/analyzer/domains";
 import { explainWithAI } from "@/lib/server/explain";
 import { checkReputation } from "@/lib/server/reputation";
@@ -28,15 +28,19 @@ export async function POST(req: Request) {
   if (raw.length > MAX_CHARS) {
     return Response.json({ error: "That email is too large (over 1 MB). Try removing the attachment part at the bottom." }, { status: 413 });
   }
-  if (raw.trim().length < 20) {
-    return Response.json({ error: "That's too short to analyze. Paste the whole email." }, { status: 400 });
+  // A single link or email address is fine on its own; anything else needs to look like an email.
+  if (classifyInput(raw).kind === "email" && raw.trim().length < 20) {
+    return Response.json(
+      { error: "That's too short to check. Paste the whole email, or just a single link (like https://example.com) or email address." },
+      { status: 400 },
+    );
   }
 
   try {
-    const email = await parseEmail(raw);
-    const ruleFindings = runRuleChecks(email);
-    const reputation = await checkReputation(email.links, domainOfEmail(email.from?.address));
-    const result = buildResult(email, [...ruleFindings, ...reputation.findings]);
+    const { email, kind, addressDomain } = await parseInput(raw);
+    const ruleFindings = runRuleChecks(email, kind, addressDomain);
+    const reputation = await checkReputation(email.links, addressDomain ?? domainOfEmail(email.from?.address));
+    const result = buildResult(email, [...ruleFindings, ...reputation.findings], kind);
 
     const ai = await explainWithAI({
       level: result.level,
@@ -44,6 +48,7 @@ export async function POST(req: Request) {
       subject: email.subject,
       text: email.text,
       findings: result.findings,
+      inputKind: kind,
     });
 
     return Response.json(

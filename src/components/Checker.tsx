@@ -23,6 +23,8 @@ const SERVICE_LABEL: Record<string, string> = {
 };
 
 
+const KIND_LABEL: Record<string, string> = { link: "Link check", address: "Email address check" };
+
 const VERDICT: Record<RiskLevel, { label: string; fallbackTitle: string; band: string; icon: "alert" | "info" | "shield" }> = {
   high: { label: "High risk", fallbackTitle: "This email shows strong signs of phishing.", band: "bg-red-600 text-white", icon: "alert" },
   suspicious: { label: "Suspicious", fallbackTitle: "This email has several warning signs.", band: "bg-amber-500 text-amber-950", icon: "alert" },
@@ -130,7 +132,7 @@ export function Checker() {
           maxLength={MAX_CHARS}
           spellCheck={false}
           aria-describedby="paste-help"
-          placeholder="Paste the whole email here: the sender, subject and message."
+          placeholder="Paste the whole email here (sender, subject and message), or just a single link or email address."
           className="h-52 w-full resize-y rounded-2xl border border-slate-300 bg-slate-50/60 p-4 font-mono text-[13px] leading-relaxed text-slate-800 outline-none transition placeholder:font-sans placeholder:text-[15px] placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:ring-4 focus:ring-blue-600/10 sm:h-60"
         />
 
@@ -147,7 +149,9 @@ export function Checker() {
             <p>
               <strong className="font-semibold text-slate-800">Outlook:</strong> open the email → ⋯ (More) → <em>View</em> → <em>View message source</em>
             </p>
-            <p className="sm:col-span-2 text-slate-500">Just the message text works too, but the sender checks will be skipped.</p>
+            <p className="sm:col-span-2 text-slate-500">
+              Just the message text works too, but the sender checks will be skipped. You can also check a single link (like example.com/login) or a single email address.
+            </p>
           </div>
         </details>
 
@@ -213,6 +217,7 @@ export function Checker() {
               <Icon name={verdict.icon} className="h-5 w-5" />
               {verdict.label}
               <span className="ml-auto font-medium normal-case tracking-normal opacity-90">
+                {KIND_LABEL[result.inputKind] ? `${KIND_LABEL[result.inputKind]} · ` : ""}
                 {flagCount === 0 ? "No red flags" : `${flagCount} red flag${flagCount === 1 ? "" : "s"}`}
               </span>
             </div>
@@ -261,7 +266,7 @@ export function Checker() {
             <section aria-labelledby="email-heading">
               <h3 id="email-heading" className="mb-4 flex items-center gap-2 text-lg font-semibold text-slate-900">
                 <Icon name="mail" className="h-5 w-5 text-slate-400" />
-                The email
+                {result.inputKind === "email" ? "The email" : "What you pasted"}
               </h3>
               <EmailView
                 subject={result.email.subject}

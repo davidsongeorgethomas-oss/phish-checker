@@ -48,6 +48,8 @@ export interface ParsedEmail {
 export type RiskLevel = "low" | "suspicious" | "high";
 
 export interface AnalysisResult {
+  /** What was pasted: a whole email, a single link or a single email address. */
+  inputKind: "email" | "link" | "address";
   score: number;
   level: RiskLevel;
   findings: Finding[];

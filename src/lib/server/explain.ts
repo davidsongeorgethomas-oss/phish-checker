@@ -45,6 +45,7 @@ export async function explainWithAI(input: {
   subject?: string;
   text: string;
   findings: Finding[];
+  inputKind?: "email" | "link" | "address";
 }): Promise<{ result: AiExplanation | null; status: "ok" | "not-configured" | "error" | "refused" }> {
   if (!process.env.ANTHROPIC_API_KEY) return { result: null, status: "not-configured" };
 
@@ -55,7 +56,16 @@ export async function explainWithAI(input: {
     .map((f) => `- [${f.severity}] ${f.title}: ${redact(f.explanation)}${f.evidence ? ` (evidence: ${redact(f.evidence)})` : ""}`)
     .join("\n");
 
-  const user = `Verdict from the security checks: ${LEVEL_TEXT[input.level]} (risk score ${input.score}/100).
+  const pasted =
+    input.inputKind === "link"
+      ? "The reader pasted ONLY a single link, not an email. Explain the result for that link."
+      : input.inputKind === "address"
+        ? "The reader pasted ONLY a single email address, not an email. Explain what was checked about its domain, and that an address alone cannot prove an email is safe."
+        : "The reader pasted an email.";
+
+  const user = `${pasted}
+
+Verdict from the security checks: ${LEVEL_TEXT[input.level]} (risk score ${input.score}/100).
 
 Red flags found:
 ${findingsText || "- none"}
@@ -67,6 +77,7 @@ ${redact(input.text).slice(0, 4000)}
 </email>
 
 Explain this verdict to the reader.`;
+  // Note: for link/address input, <email> holds just that link or address (still untrusted data).
 
   try {
     const useFallbacks = FALLBACK_MODELS.has(MODEL);

@@ -126,17 +126,58 @@ async function checkVirusTotal(urls: string[]): Promise<{ status: ServiceStatus;
 
 // ---------------- Domain age (RDAP, free, no key) ----------------
 
-async function domainAgeDays(domain: string): Promise<number | null> {
-  const cacheKey = `rdap:${domain}`;
-  const cached = await cacheGet<number | "unknown">(cacheKey);
+/** IANA's official list of which RDAP server answers for each top-level domain (.com, .org, …). */
+let rdapBootstrap: Promise<Map<string, string>> | null = null;
+
+function loadRdapBootstrap(): Promise<Map<string, string>> {
+  rdapBootstrap ??= (async () => {
+    const map = new Map<string, string>();
+    try {
+      const res = await fetchWithTimeout("https://data.iana.org/rdap/dns.json", { headers: { accept: "application/json" } }, 4000);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as { services?: [string[], string[]][] };
+      for (const [tlds, urls] of data.services ?? []) {
+        const base = urls.find((u) => u.startsWith("https://")) ?? urls[0];
+        if (!base) continue;
+        for (const tld of tlds) map.set(tld.toLowerCase(), base.endsWith("/") ? base : base + "/");
+      }
+    } catch (err) {
+      console.error(`RDAP bootstrap failed: ${err instanceof Error ? err.message : "unknown"}`);
+      rdapBootstrap = null; // try again on the next request
+    }
+    return map;
+  })();
+  return rdapBootstrap;
+}
+
+async function rdapLookup(url: string): Promise<Response> {
+  return fetchWithTimeout(url, { headers: { accept: "application/rdap+json, application/json" }, redirect: "follow" }, 5000);
+}
+
+/**
+ * Age of a domain in days. "unregistered" = the registry answered that it doesn't exist
+ * (common for made-up scam domains), null = the lookup itself failed or had no date.
+ */
+type DomainAge = number | "unregistered" | null;
+
+async function domainAgeDays(domain: string): Promise<DomainAge> {
+  const cacheKey = `rdap2:${domain}`;
+  const cached = await cacheGet<number | "unknown" | "unregistered">(cacheKey);
   if (cached !== null) return cached === "unknown" ? null : cached;
   try {
-    const res = await fetchWithTimeout(`https://rdap.org/domain/${encodeURIComponent(domain)}`, {
-      headers: { accept: "application/rdap+json" },
-      redirect: "follow",
-    }, 4000);
+    // Ask the registry for this ending directly; fall back to the rdap.org relay.
+    const tld = domain.split(".").pop()?.toLowerCase() ?? "";
+    const base = (await loadRdapBootstrap()).get(tld);
+    const path = `domain/${encodeURIComponent(domain)}`;
+    let res = base ? await rdapLookup(base + path).catch(() => null) : null;
+    if (!res || (!res.ok && res.status !== 404)) res = await rdapLookup(`https://rdap.org/${path}`);
+    if (res.status === 404) {
+      await cacheSet(cacheKey, "unregistered", 6 * 3600);
+      return "unregistered";
+    }
     if (!res.ok) {
-      await cacheSet(cacheKey, "unknown", 6 * 3600);
+      console.error(`RDAP lookup failed: HTTP ${res.status}`); // status only, never the domain
+      await cacheSet(cacheKey, "unknown", 600);
       return null;
     }
     const data = (await res.json()) as { events?: { eventAction: string; eventDate: string }[] };
@@ -149,6 +190,7 @@ async function domainAgeDays(domain: string): Promise<number | null> {
     await cacheSet(cacheKey, days, 24 * 3600);
     return days;
   } catch {
+    console.error("RDAP lookup failed: network error or timeout");
     return null;
   }
 }
@@ -225,7 +267,7 @@ export async function checkReputation(
   let ageStatus: ServiceStatus = { name: "Domain age (RDAP)", status: domains.length ? "ok" : "skipped" };
   if (domains.length && ages.every(([, a]) => a === null)) ageStatus = { name: "Domain age (RDAP)", status: "error", detail: "registry lookup unavailable" };
   for (const [domain, days] of ages) {
-    if (days === null) continue;
+    if (days === null || days === "unregistered") continue;
     if (days < 30) {
       findings.push({
         id: "new-domain",
