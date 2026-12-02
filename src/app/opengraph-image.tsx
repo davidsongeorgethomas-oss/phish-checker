@@ -32,7 +32,7 @@ export default function Image() {
             </div>
             <div style={{ display: "flex", fontSize: 34, letterSpacing: -0.5 }}>Phish Checker</div>
           </div>
-          <div style={{ display: "flex", fontSize: 24, color: "#64748b" }}>phish-checker.vercel.app</div>
+          <div style={{ display: "flex", fontSize: 24, color: "#64748b" }}>phishchecker.org</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>

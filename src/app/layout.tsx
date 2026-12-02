@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 const DESCRIPTION = "Paste a suspicious email and get a risk score, plain-English red flags, and a safe preview of where its links go.";
 
 export const metadata: Metadata = {
-  // Absolute base for the social preview image URL (override with NEXT_PUBLIC_SITE_URL if a custom domain is added).
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://phish-checker.vercel.app"),
+  // Absolute base for the social preview image URL (override with NEXT_PUBLIC_SITE_URL if the domain changes).
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://phishchecker.org"),
   title: "Phish Checker: is this email a scam?",
   description: DESCRIPTION,
   openGraph: {
