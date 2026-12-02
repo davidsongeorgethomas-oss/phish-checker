@@ -6,8 +6,9 @@ _Last updated: 2 December 2026_
 |---|---|
 | Live site | https://phishchecker.org (also https://www.phishchecker.org and https://phish-checker.vercel.app) |
 | Code | https://github.com/davidsongeorgethomas-oss/phish-checker (branch `main`) |
+| Local folder | `C:\Users\david\Documents\phish-checker` |
 | Hosting | Vercel project "phish-checker" (Hobby plan), auto-deploys every push to `main` |
-| Domain | phishchecker.org (registered through Vercel) |
+| Domain | phishchecker.org, bought through Vercel, **expires 2 Dec 2027, autorenew OFF** |
 | LinkedIn launch | Posted 2 Dec 2026 |
 
 ---
@@ -138,12 +139,12 @@ src/lib/server/                  Safe Browsing, VirusTotal, RDAP, urlscan, AI ex
 
 | Service | What it's used for | Notes |
 |---|---|---|
-| Vercel | Hosting, domain, DNS, env vars, Upstash link | Team "davidsongeorgethomas-oss' projects". |
-| Anthropic (platform.claude.com) | AI explanations | $5 credit; **monthly spend limit $5**; the key in use **never expires**. |
-| Google Cloud | Safe Browsing API | Dedicated project; key restricted to the Safe Browsing API only |
+| Vercel | Hosting, domain, DNS, env vars, Upstash link | Team "davidsongeorgethomas-oss' projects". A billing-address warning is still open. |
+| Anthropic (platform.claude.com) | AI explanations | $5 credit; **monthly spend limit $5**; the key in use **never expires**. The old key (…ZgAA) is unused and expires 1 Jan 2027. |
+| Google Cloud | Safe Browsing API | Project `phish-checker-516505`; key restricted to the Safe Browsing API only |
 | VirusTotal | Link reputation | Free plan, about 500 lookups/day and 4/min; not for commercial use |
 | urlscan.io | Safe link previews | Free account; key "phish-checker" |
-| Upstash Redis | Rate limiting and cache | Free plan, connected through Vercel Storage |
+| Upstash Redis | Rate limiting and cache | Free plan, database "upstash-kv-orange-field" |
 | GitHub | Source code | Repo davidsongeorgethomas-oss/phish-checker |
 
 **Vercel environment variables** (names only; values are secret):
@@ -158,7 +159,7 @@ src/lib/server/                  Safe Browsing, VirusTotal, RDAP, urlscan, AI ex
 ## 8. How changes are made (workflow)
 
 1. Edit the code in the local folder.
-2. Run `npm test` and `npm run build`. Requires Node.js LTS.
+2. Run `npm test` and `npm run build`. Node.js LTS is installed on this PC; in a new terminal, `node` and `npm` are on the PATH.
 3. Push to a **preview branch**. Vercel builds a private preview link.
 4. Test on the preview with the real services, review it, then say **"publish it"**.
 5. Merge into `main`. Vercel deploys to phishchecker.org in about 20–30 seconds. Verify on the live site.
@@ -197,6 +198,12 @@ All changes appear at the same phishchecker.org link, including the one in the L
 ## 11. Open to-dos
 
 - [ ] **Google Search Console:** add a Domain property for phishchecker.org, send the TXT record so it can be added in Vercel DNS, then submit `sitemap.xml` and request indexing. Optionally import into Bing Webmaster Tools.
+- [ ] **Vercel billing address:** fix it via "Update Address".
+- [ ] **Card:** ask the bank for a replacement number (it appeared in a screenshot).
+- [ ] **Chat history file:** after closing Claude Code, delete `C:\Users\david\.claude\projects\C--Users-david-Documents-phish-checker\d5be3eb1-7df5-4056-b96b-7859be568000.jsonl`.
+- [ ] **Old Anthropic key (…ZgAA):** optionally disable it now (it expires 1 Jan 2027 anyway).
+- [ ] **Before 2 Dec 2027:** decide whether to renew phishchecker.org. If not, update the LinkedIn post first so the link doesn't point to someone else's site.
+- [x] Add the live link to the GitHub README (done).
 - [ ] Collect LinkedIn feedback ("what did it get wrong?") and improve the checks.
 
 ## 12. Ideas for the future
