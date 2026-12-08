@@ -67,27 +67,30 @@ No sign-up and no cost, and emails are never stored.
 
 ## 4. User experience and design
 
-- **Calm, trustworthy light design:** white cards, a deep-blue accent, soft shadows and a custom icon set. It always uses the light theme, and works well on phones.
-- **Top bar** with the logo and a "How it works" link. The **hero** has a soft drifting glow, three trust points and a **"Checked with" strip** (Google Safe Browsing, VirusTotal, urlscan.io, Claude AI by Anthropic). The strip uses text and our own icons, not official logos, and includes a no-affiliation note.
+- **Look (redesigned 8 Dec 2026):** deep **petrol blue** bands (header, hero, footer) over a warm off-white page, a **coral** accent for warnings and the logo, and **highlighter yellow** taken from what the product does (marking suspicious parts). Full rules are in [DESIGN.md](../DESIGN.md). It always uses the light theme, and works well on phones.
+- **Fonts:** **Schibsted Grotesk** for headlines and text, **JetBrains Mono** only for real data (the pasted email, URLs, evidence, points). Both are self-hosted by Next.js, so no requests go to Google from the visitor's browser.
+- **Top bar** with the logo and a "How it works" link. The **hero** shows "Is this email a scam?" with a highlighter swipe across "scam?" (the page's one entrance animation), three trust points and a **"Checked with" strip** (Google Safe Browsing, VirusTotal, urlscan.io, Claude by Anthropic). The strip uses plain text, not official logos, and the results include a no-affiliation note.
+- The **checker panel** overlaps the bottom of the hero so it's the first thing people see. "How it works" is three steps; "What we check" is a ruled list (Sender, Links, Wording, Threat databases). The dark footer carries the privacy promise and the "risk score, not a guarantee" note.
 - **Input:**
   - a plain-language label, and a fold-out "how to get the original email" for Gmail and Outlook
   - a **Clear** button and a **Ctrl+Enter** shortcut
   - three examples to try: fake Microsoft, PayPal and parcel emails
-- **Scan animation** while checking: four tiles (Sender, Links, Threat databases, Explanation) orbit a pulsing shield and lock in with green ticks.
+- **Scan animation** while checking: four tiles (Sender, Links, Threat databases, Explanation) orbit a pulsing petrol shield and lock in with green ticks.
 - **Verdict reveal:**
-  - a colour-coded band (red, amber or green) with the red-flag count, plus "Link check" or "Email address check" when relevant
+  - a colour-coded band (red, yellow or green) with the red-flag count, plus "Link check" or "Email address check" when relevant
   - the score counts up as the gauge fills
   - the AI headline and explanation, and a "What to do now" box
 - **Results:**
-  - red flags appear one by one with a coloured severity edge and lift on hover
+  - red flags appear one by one, each with a coloured severity badge (Critical, High, Medium, Low)
   - the email is shown with suspicious parts highlighted (hover or tap for the reason)
   - the "Where the links really go" list has a "Preview safely" button
   - "What we checked" pills, then a **Check another email** button
 - **Accessibility:**
   - keyboard focus outlines, and screen-reader announcements for progress and results
-  - large tap targets
+  - large tap targets, and buttons that give a small press response
+  - every text colour checked against WCAG AA contrast (4.5:1)
   - all animation turns off for people who prefer reduced motion
-- **Social preview card** (1200×630) for LinkedIn, X, WhatsApp and Slack: "Is this email a scam?" with the phishchecker.org address.
+- **Social preview card** (1200×630) for LinkedIn, X, WhatsApp and Slack: petrol background, "Is this email a **scam?**" with the yellow highlight, and the phishchecker.org address.
 
 ---
 
@@ -123,7 +126,8 @@ No sign-up and no cost, and emails are never stored.
 ### Project layout
 ```
 src/app/page.tsx                 page layout (hero, Checked-with strip, How it works, footer)
-src/app/layout.tsx               fonts, title, description, Open Graph / Twitter, canonical URL
+src/app/layout.tsx               fonts (Schibsted Grotesk, JetBrains Mono), title, description, Open Graph / Twitter, canonical URL
+src/app/globals.css              design tokens (colours, fonts, easing), highlighter + press animations
 src/app/opengraph-image.tsx      social preview card
 src/app/robots.ts, sitemap.ts    search engine files
 src/app/api/analyze/             main analysis endpoint
@@ -158,8 +162,8 @@ src/lib/server/                  Safe Browsing, VirusTotal, RDAP, urlscan, AI ex
 
 ## 8. How changes are made (workflow)
 
-1. Edit the code in the local folder.
-2. Run `npm test` and `npm run build`. Node.js LTS is installed on this PC; in a new terminal, `node` and `npm` are on the PATH.
+1. Edit the code in the local folder (`~/phish-checker`). For design changes, follow [DESIGN.md](../DESIGN.md).
+2. Run `npm run lint`, `npm test` and `npm run build`. To look at it, run `npm run dev` and open http://localhost:3000 (stop it with Ctrl+C when done; it uses a lot of memory). Node.js LTS is installed on this PC; in a new terminal, `node` and `npm` are on the PATH.
 3. Push to a **preview branch**. Vercel builds a private preview link.
 4. Test on the preview with the real services, review it, then say **"publish it"**.
 5. Merge into `main`. Vercel deploys to phishchecker.org in about 20–30 seconds. Verify on the live site.
@@ -183,6 +187,8 @@ All changes appear at the same phishchecker.org link, including the one in the L
 | 2 Dec | `82781e1` | Scan animation, animated verdict, "Checked with" strip |
 | 2 Dec | `5042379` | Single-link and single-address checks; fixed domain-age lookups |
 | 2 Dec | (launch) | Posted on LinkedIn |
+| 8 Dec | `2955294` | Redesign: Schibsted Grotesk type, petrol/coral/highlighter palette, new hero, ruled "What we check" list, dark footer, restyled social card. Pushed straight to `main` and verified live |
+| 8 Dec | (docs) | README, project overview and new DESIGN.md updated for the redesign |
 
 ---
 

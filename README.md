@@ -38,7 +38,13 @@ npm install
 cp .env.example .env.local   # add keys (all optional)
 npm run dev                  # http://localhost:3000
 npm test                     # analyzer unit tests (26)
+npm run lint                 # ESLint
+npm run build                # production build (run before pushing)
 ```
+
+## Design
+
+Petrol-blue bands on warm paper, a coral accent and a highlighter yellow that echoes what the tool does (marking the suspicious parts). Type is **Schibsted Grotesk**, with **JetBrains Mono** only for real data like the pasted email and URLs. Colours, fonts and motion rules are in [DESIGN.md](DESIGN.md); the tokens live in `src/app/globals.css`.
 
 ## Deploy
 
@@ -54,4 +60,5 @@ src/lib/analyzer/      rule-based checks (no network), unit-tested
 src/lib/server/        Safe Browsing, VirusTotal, RDAP, urlscan, AI explanation, rate limiting
 src/app/api/           API routes (analyze, scan, scan/[id], scan/[id]/screenshot)
 src/components/        UI: risk gauge, highlighted email, red flags, safe link preview
+src/app/globals.css    design tokens (colours, fonts, easing) and animations
 ```
