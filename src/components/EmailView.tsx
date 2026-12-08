@@ -11,11 +11,11 @@ interface Range {
 }
 
 const MARK_STYLE = {
-  critical: "bg-red-200/80 decoration-red-600 dark:bg-red-900/70",
-  high: "bg-orange-200/80 decoration-orange-600 dark:bg-orange-900/60",
-  medium: "bg-amber-200/80 decoration-amber-600 dark:bg-amber-900/60",
-  low: "bg-sky-200/70 decoration-sky-600 dark:bg-sky-900/60",
-  info: "bg-slate-200 dark:bg-slate-700",
+  critical: "bg-red-200/80 decoration-red-600",
+  high: "bg-orange-200/80 decoration-orange-600",
+  medium: "bg-amber-200/80 decoration-amber-600",
+  low: "bg-sky-200/70 decoration-sky-600",
+  info: "bg-faint",
 } as const;
 
 /** Turn a finding's evidence back into the phrase as it appears in the email body. */
@@ -79,12 +79,12 @@ export function EmailView({
       <mark
         key={i}
         tabIndex={0}
-        className={`group relative cursor-help rounded px-0.5 text-inherit underline decoration-2 underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${MARK_STYLE[r.finding.severity]}`}
+        className={`group relative cursor-help rounded px-0.5 text-inherit underline decoration-2 underline-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-ink ${MARK_STYLE[r.finding.severity]}`}
       >
         {defangText(text.slice(r.start, r.end))}
         <span
           role="tooltip"
-          className="pointer-events-none invisible absolute bottom-full left-0 z-20 mb-2 w-56 max-w-[70vw] rounded-lg bg-slate-900 p-3 text-left font-sans text-xs leading-snug text-white opacity-0 shadow-xl transition-opacity group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100 dark:bg-slate-700"
+          className="pointer-events-none invisible absolute bottom-full left-0 z-20 mb-2 w-56 max-w-[70vw] rounded-[6px] bg-ink p-3 text-left font-sans text-xs leading-snug text-white opacity-0 shadow-xl transition-opacity group-hover:visible group-hover:opacity-100 group-focus:visible group-focus:opacity-100"
         >
           <span className="mb-1 flex items-center gap-1.5 font-semibold">
             <span className={`h-2 w-2 rounded-full ${SEVERITY_STYLE[r.finding.severity].dot}`} />
@@ -99,37 +99,37 @@ export function EmailView({
   if (pos < text.length) parts.push(defangText(text.slice(pos)));
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="overflow-hidden rounded-[8px] border border-line bg-white">
       {(subject || from) && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-b border-slate-200 bg-slate-50 px-4 py-3 text-sm">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-b border-line bg-paper px-4 py-3 text-sm">
           {from && (
             <>
-              <dt className="text-slate-500">From</dt>
-              <dd className="break-all text-slate-800 dark:text-slate-200">
+              <dt className="text-[13px] font-semibold text-muted">From</dt>
+              <dd className="break-all text-ink">
                 {fromName ? `${fromName} ` : ""}
-                <span className="text-slate-500">&lt;{from}&gt;</span>
+                <span className="text-muted">&lt;{from}&gt;</span>
               </dd>
             </>
           )}
           {replyTo && (
             <>
-              <dt className="text-slate-500">Reply-To</dt>
-              <dd className="break-all text-slate-800 dark:text-slate-200">{replyTo}</dd>
+              <dt className="text-[13px] font-semibold text-muted">Reply-To</dt>
+              <dd className="break-all text-ink">{replyTo}</dd>
             </>
           )}
           {subject && (
             <>
-              <dt className="text-slate-500">Subject</dt>
-              <dd className="font-medium text-slate-900 dark:text-white">{subject}</dd>
+              <dt className="text-[13px] font-semibold text-muted">Subject</dt>
+              <dd className="font-medium text-ink">{subject}</dd>
             </>
           )}
         </dl>
       )}
-      <div className="max-h-[28rem] overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words px-4 py-4 font-mono text-[13px] leading-relaxed text-slate-700 dark:text-slate-300">
-        {parts.length ? parts : <span className="text-slate-400">(empty message body)</span>}
+      <div className="max-h-[28rem] overflow-y-auto overflow-x-hidden whitespace-pre-wrap break-words px-4 py-4 font-mono text-[13px] leading-relaxed text-ink-soft">
+        {parts.length ? parts : <span className="text-faint">(empty message body)</span>}
       </div>
       {ranges.length > 0 && (
-        <p className="border-t border-slate-200 bg-slate-50/60 px-4 py-2.5 text-xs leading-relaxed text-slate-500">
+        <p className="border-t border-line bg-paper/60 px-4 py-2.5 text-xs leading-relaxed text-muted">
           Hover or tap the highlighted parts to see why they&apos;re suspicious. Links are shown &quot;defanged&quot; (hxxp, [.]) so they can&apos;t be clicked.
         </p>
       )}

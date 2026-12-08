@@ -4,24 +4,92 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Surfaces: warm paper body, deep petrol ("deep water") brand bands. */
+  --color-paper: #f5f2ea;
+  --color-paper-deep: #ece7db;
+  --color-petrol: #0e2f3b;
+  --color-petrol-2: #16414f;
+  --color-petrol-3: #24596a;
+  --color-mist: #b9d3d8; /* secondary text on petrol, ≥7:1 */
+
+  /* Text and lines. */
+  --color-ink: #13212a;
+  --color-ink-soft: #2a3a44;
+  --color-line: #d8d2c4;
+  --color-line-soft: #e6e1d5;
+  --color-muted: #55626a; /* ≥5.5:1 on paper */
+  --color-faint: #5f6a70; /* ≥4.5:1 on paper */
+
+  /* Accents: coral signal for warnings, highlighter for evidence. */
+  --color-signal: #b53a1b; /* text-safe on paper and white */
+  --color-coral: #ef6a4a; /* large shapes and on petrol */
+  --color-signal-soft: #fbe6de;
+  --color-highlight: #f7d75e;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 :root {
   color-scheme: light;
+  accent-color: var(--color-petrol);
+  caret-color: var(--color-signal);
+  scrollbar-color: #b8b0a0 var(--color-paper);
 }
 
 body {
-  background: #f6f7f9;
-  color: #0f172a;
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: #dbeafe;
-  color: #1e3a8a;
+  background: var(--color-highlight);
+  color: var(--color-ink);
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* Highlighter swipe behind a word: the page's one authored moment.
+   It echoes what the product does: mark the suspicious part. */
+.highlighter {
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+}
+.highlighter::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0.12em -0.12em 0.02em -0.1em;
+  background: var(--color-highlight);
+  border-radius: 0.08em 0.18em 0.12em 0.22em;
+  transform: rotate(-1.2deg);
+  clip-path: inset(0 0 0 0);
+  animation: swipe 720ms var(--ease-out) 380ms both;
+}
+@keyframes swipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+/* Pressable things answer the press. */
+.press {
+  transition: transform 160ms var(--ease-out), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 /* Gentle entrance for results; skipped for people who prefer reduced motion. */
@@ -37,7 +105,7 @@ body {
 }
 
 .animate-rise-in {
-  animation: rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-in 420ms var(--ease-out) both;
 }
 
 /* Scan animation: tiles orbit a shield while the email is checked. */
@@ -104,7 +172,8 @@ body {
   .animate-orbit-reverse,
   .animate-soft-pulse,
   .animate-pop-in,
-  .animate-drift {
+  .animate-drift,
+  .highlighter::before {
     animation: none;
   }
   html {

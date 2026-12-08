@@ -19,25 +19,28 @@ export default function Image() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "72px 80px",
-          background: "linear-gradient(180deg, #ffffff 0%, #eef2f8 100%)",
-          color: "#0f172a",
+          background: "#0e2f3b",
+          color: "#ffffff",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 64, height: 64, borderRadius: 16, background: "#1d4ed8" }}>
-              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 64, height: 64, borderRadius: 16, background: "#ef6a4a" }}>
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0e2f3b" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                 <path d={SHIELD} />
               </svg>
             </div>
-            <div style={{ display: "flex", fontSize: 34, letterSpacing: -0.5 }}>Phish Checker</div>
+            <div style={{ display: "flex", fontSize: 34, fontWeight: 700, letterSpacing: -0.5 }}>Phish Checker</div>
           </div>
-          <div style={{ display: "flex", fontSize: 24, color: "#64748b" }}>phishchecker.org</div>
+          <div style={{ display: "flex", fontSize: 24, color: "#b9d3d8" }}>phishchecker.org</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", fontSize: 92, letterSpacing: -2.5, lineHeight: 1.05 }}>Is this email a scam?</div>
-          <div style={{ display: "flex", marginTop: 24, fontSize: 36, color: "#475569", lineHeight: 1.35, maxWidth: 940 }}>
+          <div style={{ display: "flex", alignItems: "center", fontSize: 96, fontWeight: 700, letterSpacing: -3, lineHeight: 1.05 }}>
+            Is this email a
+            <span style={{ display: "flex", marginLeft: 26, padding: "0 18px 6px", borderRadius: 14, background: "#f7d75e", color: "#13212a" }}>scam?</span>
+          </div>
+          <div style={{ display: "flex", marginTop: 24, fontSize: 36, color: "#b9d3d8", lineHeight: 1.35, maxWidth: 940 }}>
             Paste it in and get a clear answer in seconds, with every warning sign explained in plain English.
           </div>
         </div>
@@ -46,7 +49,7 @@ export default function Image() {
           {["Free, no sign-up", "Emails never stored", "Safe link previews"].map((t) => (
             <div
               key={t}
-              style={{ display: "flex", padding: "10px 20px", borderRadius: 999, background: "#ffffff", border: "2px solid #dbe3ef", fontSize: 24, color: "#1e3a8a" }}
+              style={{ display: "flex", padding: "10px 20px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: "2px solid rgba(255,255,255,0.18)", fontSize: 24, color: "#ffffff" }}
             >
               {t}
             </div>

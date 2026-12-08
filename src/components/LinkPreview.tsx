@@ -88,25 +88,25 @@ export function LinkPreview({ links, findings, isSample }: { links: EmailLink[];
   }
 
   if (!ranked.length) {
-    return <p className="text-sm text-slate-500">This email has no links.</p>;
+    return <p className="text-sm text-muted">This email has no links.</p>;
   }
 
   const busy = state.phase === "starting" || state.phase === "scanning";
 
   return (
     <div className="space-y-4">
-      <ul className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+      <ul className="divide-y divide-line-soft overflow-hidden rounded-[8px] border border-line bg-white">
         {ranked.slice(0, 8).map((l) => (
           <li key={l.href} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
             <div className="min-w-0 flex-1">
-              {l.text && <p className="truncate text-sm font-medium text-slate-800">“{l.text}”</p>}
-              <p className="break-all font-mono text-xs text-slate-500 select-all">{defang(l.href)}</p>
+              {l.text && <p className="truncate text-sm font-medium text-ink">“{l.text}”</p>}
+              <p className="break-all font-mono text-xs text-muted select-all">{defang(l.href)}</p>
             </div>
             <button
               type="button"
               disabled={busy || isSample}
               onClick={() => preview(l.href)}
-              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-4 text-sm font-semibold text-blue-800 transition hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 press rounded-[10px] border border-petrol/25 bg-white px-4 text-sm font-semibold text-petrol hover:border-petrol hover:bg-petrol hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Icon name="eye" className="h-4 w-4" />
               {selected === l.href && busy ? "Scanning…" : "Preview safely"}
@@ -115,26 +115,26 @@ export function LinkPreview({ links, findings, isSample }: { links: EmailLink[];
         ))}
       </ul>
       {isSample && (
-        <p className="text-xs leading-relaxed text-slate-500">Safe preview is turned off for the examples because their links are made up. Paste a real email to try it.</p>
+        <p className="text-xs leading-relaxed text-muted">Safe preview is turned off for the examples because their links are made up. Paste a real email to try it.</p>
       )}
       {!isSample && state.phase === "idle" && (
-        <p className="text-xs leading-relaxed text-slate-500">
+        <p className="text-xs leading-relaxed text-muted">
           &quot;Preview safely&quot; opens the link on urlscan.io&apos;s computers, not yours, and shows you a screenshot. Note: visiting a link can tell the sender it was opened, and can use up one-time links (like password resets) in legitimate emails.
         </p>
       )}
 
       {busy && (
-        <div aria-live="polite" className="flex items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
+        <div aria-live="polite" className="flex items-center gap-3 rounded-[8px] border border-line bg-paper p-4 text-sm text-ink">
           <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent motion-reduce:animate-none" aria-hidden />
           <span>
             Opening the link safely on urlscan.io&apos;s computers… {state.phase === "scanning" ? <span className="tabular-nums">{state.seconds}s</span> : ""}
-            <span className="text-blue-700/70"> (usually 15–30 seconds)</span>
+            <span className="text-muted"> (usually 15–30 seconds)</span>
           </span>
         </div>
       )}
 
       {state.phase === "error" && (
-        <p role="alert" className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+        <p role="alert" className="flex items-start gap-2 rounded-[8px] border border-signal/30 bg-signal-soft p-4 text-sm text-signal">
           <Icon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
           {state.message}
         </p>
@@ -148,8 +148,8 @@ export function LinkPreview({ links, findings, isSample }: { links: EmailLink[];
 function ScanResult({ id, result }: { id: string; result: Extract<ScanResponse, { status: "done" }> }) {
   const [imgFailed, setImgFailed] = useState(0);
   return (
-    <div className="animate-rise-in overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-      <div className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold ${result.malicious ? "bg-red-600 text-white" : "bg-slate-100 text-slate-800"}`}>
+    <div className="animate-rise-in overflow-hidden rounded-[8px] border border-line bg-white">
+      <div className={`flex items-center gap-2 px-5 py-3 text-sm font-semibold ${result.malicious ? "bg-[#b42318] text-white" : "bg-paper-deep text-ink"}`}>
         <Icon name={result.malicious ? "alert" : "info"} className="h-4 w-4 shrink-0" />
         {result.malicious
           ? `urlscan.io classifies this page as malicious${result.brands.length ? ` (imitating ${result.brands.join(", ")})` : ""}`
@@ -157,40 +157,40 @@ function ScanResult({ id, result }: { id: string; result: Extract<ScanResponse, 
       </div>
       <div className="grid gap-6 p-5 md:grid-cols-2">
         <div>
-          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">What the page looks like</p>
+          <p className="mb-2 text-[13px] font-semibold text-muted">What the page looks like</p>
           {imgFailed < 3 ? (
             // eslint-disable-next-line @next/next/no-img-element -- proxied screenshot from our own API
             <img
               key={imgFailed}
               src={`/api/scan/${id}/screenshot${imgFailed ? `?r=${imgFailed}` : ""}`}
               alt="Screenshot of the page this link opens, taken safely by urlscan.io"
-              className="w-full rounded-xl border border-slate-200 shadow-sm"
+              className="w-full rounded-[6px] border border-line shadow-sm"
               onError={() => setTimeout(() => setImgFailed((n) => n + 1), 3000)}
             />
           ) : (
-            <p className="text-sm text-slate-500">Screenshot not available.</p>
+            <p className="text-sm text-muted">Screenshot not available.</p>
           )}
         </div>
         <div className="space-y-4 text-sm">
           <div>
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Where it really ends up</p>
-            <p className="break-all font-mono font-semibold text-slate-900">{defang(result.finalDomain || result.finalUrl)}</p>
-            {result.title && <p className="mt-1 text-slate-600">Page title: “{result.title}”</p>}
+            <p className="mb-1 text-[13px] font-semibold text-muted">Where it really ends up</p>
+            <p className="break-all font-mono font-semibold text-ink">{defang(result.finalDomain || result.finalUrl)}</p>
+            {result.title && <p className="mt-1 text-muted">Page title: “{result.title}”</p>}
             {(result.country || result.ip) && (
-              <p className="mt-1 text-slate-500">
+              <p className="mt-1 text-muted">
                 Hosted {result.country ? `in ${result.country}` : ""} {result.ip ? `(${result.ip})` : ""}
               </p>
             )}
           </div>
           <div>
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <p className="mb-1 text-[13px] font-semibold text-muted">
               Redirect chain ({Math.max(0, result.redirects.length - 1)} hop{result.redirects.length === 2 ? "" : "s"})
             </p>
             <ol className="space-y-1">
               {result.redirects.map((r, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className="text-slate-400">{i === 0 ? "▶" : "↳"}</span>
-                  <span className="break-all font-mono text-xs text-slate-700">{defang(r)}</span>
+                  <span className="text-faint">{i === 0 ? "▶" : "↳"}</span>
+                  <span className="break-all font-mono text-xs text-ink-soft">{defang(r)}</span>
                 </li>
               ))}
             </ol>
