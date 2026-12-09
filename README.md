@@ -1,6 +1,6 @@
 # Phish Checker
 
-**Live:** https://phishchecker.org · **Full project overview:** [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md)
+**Live:** https://phishchecker.org · **Project overview:** [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) · **How it works, end to end:** [docs/TECHNICAL.md](docs/TECHNICAL.md) · **Design system:** [DESIGN.md](DESIGN.md)
 
 Paste a suspicious email (or just a single link or email address) and get:
 
@@ -39,7 +39,9 @@ cp .env.example .env.local   # add keys (all optional)
 npm run dev                  # http://localhost:3000
 npm test                     # analyzer unit tests (26)
 npm run lint                 # ESLint
-npm run build                # production build (run before pushing)
+npm run typecheck            # Next route types + TypeScript
+npm run build                # production build
+npm run check                # lint + typecheck + tests + build: run before every push
 ```
 
 ## Design
@@ -47,6 +49,8 @@ npm run build                # production build (run before pushing)
 Petrol-blue bands on warm paper, a coral accent and a highlighter yellow that echoes what the tool does (marking the suspicious parts). Type is **Schibsted Grotesk**, with **JetBrains Mono** only for real data like the pasted email and URLs. Colours, fonts and motion rules are in [DESIGN.md](DESIGN.md); the tokens live in `src/app/globals.css`.
 
 ## Deploy
+
+A push to `main` deploys to phishchecker.org automatically (Vercel's GitHub integration). Push another branch to get a private preview first. To set up a fresh copy:
 
 1. Push to GitHub and import the repo at [vercel.com/new](https://vercel.com/new).
 2. Add the keys from `.env.example` under **Settings → Environment Variables**.

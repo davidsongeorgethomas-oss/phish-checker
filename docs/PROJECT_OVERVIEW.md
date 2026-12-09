@@ -1,12 +1,14 @@
 # Phish Checker: full project overview
 
-_Last updated: 2 December 2026_
+_Last updated: 8 December 2026_
+
+Technical details (every rule, its points, the API, caching, scripts): [TECHNICAL.md](TECHNICAL.md). Visual rules: [../DESIGN.md](../DESIGN.md).
 
 | | |
 |---|---|
 | Live site | https://phishchecker.org (also https://www.phishchecker.org and https://phish-checker.vercel.app) |
 | Code | https://github.com/davidsongeorgethomas-oss/phish-checker (branch `main`) |
-| Local folder | `C:\Users\david\Documents\phish-checker` |
+| Local folder | `C:\Users\david\phish-checker` (active). The older `Documents\phish-checker` copy is behind `main`; pull before using it |
 | Hosting | Vercel project "phish-checker" (Hobby plan), auto-deploys every push to `main` |
 | Domain | phishchecker.org, bought through Vercel, **expires 2 Dec 2027, autorenew OFF** |
 | LinkedIn launch | Posted 2 Dec 2026 |
@@ -163,7 +165,7 @@ src/lib/server/                  Safe Browsing, VirusTotal, RDAP, urlscan, AI ex
 ## 8. How changes are made (workflow)
 
 1. Edit the code in the local folder (`~/phish-checker`). For design changes, follow [DESIGN.md](../DESIGN.md).
-2. Run `npm run lint`, `npm test` and `npm run build`. To look at it, run `npm run dev` and open http://localhost:3000 (stop it with Ctrl+C when done; it uses a lot of memory). Node.js LTS is installed on this PC; in a new terminal, `node` and `npm` are on the PATH.
+2. Run `npm run check` (lint, type-check, the 26 tests and a production build). To look at it, run `npm run dev` and open http://localhost:3000 (stop it with Ctrl+C when done; it uses a lot of memory). Node.js LTS is installed on this PC; in a new terminal, `node` and `npm` are on the PATH.
 3. Push to a **preview branch**. Vercel builds a private preview link.
 4. Test on the preview with the real services, review it, then say **"publish it"**.
 5. Merge into `main`. Vercel deploys to phishchecker.org in about 20–30 seconds. Verify on the live site.
@@ -188,7 +190,8 @@ All changes appear at the same phishchecker.org link, including the one in the L
 | 2 Dec | `5042379` | Single-link and single-address checks; fixed domain-age lookups |
 | 2 Dec | (launch) | Posted on LinkedIn |
 | 8 Dec | `2955294` | Redesign: Schibsted Grotesk type, petrol/coral/highlighter palette, new hero, ruled "What we check" list, dark footer, restyled social card. Pushed straight to `main` and verified live |
-| 8 Dec | (docs) | README, project overview and new DESIGN.md updated for the redesign |
+| 8 Dec | `5a6fd6d` | README, project overview and new DESIGN.md updated for the redesign |
+| 8 Dec | (docs) | New docs/TECHNICAL.md (end-to-end reference); `typecheck` and `check` npm scripts |
 
 ---
 
